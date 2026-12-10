@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital queues · Khemarin Sorn</title>
+<meta name="description" content="Interactive M/M/c queue calculator for hospital emergency departments.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav class="top">
+    <a href="index.html">Home</a>
+    <a href="tutoring.html">Tutoring</a>
+    <a href="photos.html">Photos</a>
+  </nav>
+  <h1>Hospital queues as Markov chains</h1>
+  <p class="sub">An interactive M/M/c calculator</p>
+
+  <p class="bio">How long do emergency patients wait, and what actually shortens the queue: more doctors, or faster ones? Defaults come from Rambam Hospital in Israel (Armony et al., 2015).</p>
+
+  <div class="controls">
+    <div class="ctrl"><label for="lam">Arrivals per hour (λ)</label><output id="lamo"></output><input id="lam" type="range" min="1" max="25" step="0.01" value="10.46"></div>
+    <div class="ctrl"><label for="mu">Patients one doctor treats per hour (μ)</label><output id="muo"></output><input id="mu" type="range" min="0.5" max="5" step="0.05" value="1.7"></div>
+    <div class="ctrl"><label for="c">Doctors on shift (c)</label><output id="co"></output><input id="c" type="range" min="1" max="20" step="1" value="7"></div>
+  </div>
+
+  <div class="readout">
+    <div><b id="rho"></b><span>Utilisation</span></div>
+    <div><b id="pw"></b><span>Chance you wait</span></div>
+    <div><b id="lq"></b><span>Average queue</span></div>
+    <div><b id="wq"></b><span>Average wait</span></div>
+    <div><b id="wq1"></b><span>Wait with one more doctor</span></div>
+  </div>
+
+  <canvas id="chart" class="chart"></canvas>
+  <div class="legend"><span><i style="background:#1a1a1a"></i>Probability of n patients in the department (steady state)</span></div>
+
+  <h2>Patient flow</h2>
+  <p>First, a discrete-time Markov chain for a patient's day: emergency department (E), internal wards (I), other wards (O) or discharged (D), with discharged patients replaced by new arrivals. From the Rambam data,</p>
+  <div class="eq">$$P = \begin{pmatrix} 0.041 & 0.131 & 0.175 & 0.653 \\ 0 & 0 & 0.081 & 0.919 \\ 0 & 0.005 & 0.152 & 0.843 \\ 1 & 0 & 0 & 0 \end{pmatrix}$$</div>
+  <p>The chain is irreducible and aperiodic, so it has a unique stationary distribution solving \(\pi P = \pi\):</p>
+  <div class="eq">$$\pi = (0.433,\ 0.057,\ 0.095,\ 0.415).$$</div>
+  <p>About 43% of patients are in the emergency department at any time, but only 15% are in wards, which points to a bottleneck in admissions.</p>
+
+  <h2>The M/M/c queue</h2>
+  <p>Inside the emergency department, arrivals are Poisson with rate \(\lambda\), treatment times are exponential with rate \(\mu\), and there are \(c\) doctors. Balancing flow between neighbouring states gives the stationary distribution, with \(a = \lambda/\mu\) and \(\rho = a/c < 1\):</p>
+  <div class="eq">$$p_n = \begin{cases} \dfrac{a^n}{n!}\,p_0, & n < c \\[6pt] \dfrac{a^n}{c!\,c^{\,n-c}}\,p_0, & n \ge c \end{cases} \qquad p_0 = \left[\sum_{n=0}^{c-1}\frac{a^n}{n!} + \frac{a^c}{c!\,(1-\rho)}\right]^{-1}$$</div>
+  <p>Summing the geometric tail gives the probability of waiting (Erlang C), the mean queue, and, by Little's law, the mean wait:</p>
+  <div class="eq">$$P(\text{wait}) = \frac{p_c}{1-\rho},\qquad L_q = \frac{\rho\,p_c}{(1-\rho)^2},\qquad W_q = \frac{L_q}{\lambda}.$$</div>
+
+  <h2>What it shows</h2>
+  <p>At Rambam's numbers the department runs at 88% utilisation: two in three patients wait, for about 28 minutes on average. Near full utilisation the wait explodes, so small changes matter a lot. Try lowering \(\mu\) slightly, then try adding one doctor.</p>
+
+  <p class="note">Assumes first-come first-served, no one leaves the queue, and identical patients. Based on my IB Extended Essay.</p>
+
+  <footer><a href="index.html">← Home</a></footer>
+</main>
+<script>
+
+function drawChart(cv, series, opts){
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W*dpr; cv.height = H*dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const L=38, R=8, T=12, B=26, pw=W-L-R, ph=H-T-B;
+  const X = x => L + (x-opts.x0)/(opts.x1-opts.x0)*pw;
+  const Y = y => T + ph - (y-opts.y0)/(opts.y1-opts.y0)*ph;
+  g.font = '10px "IBM Plex Mono", monospace'; g.fillStyle = '#999'; g.strokeStyle = '#ebe7df'; g.lineWidth = 1;
+  opts.yticks.forEach(t => { g.beginPath(); g.moveTo(L, Y(t)); g.lineTo(W-R, Y(t)); g.stroke(); g.fillText(opts.yfmt(t), 2, Y(t)+3); });
+  opts.xticks.forEach(t => { const lab=opts.xfmt(t), w=g.measureText(lab).width; g.fillText(lab, Math.min(X(t)-w/2, W-R-w), H-8); });
+  series.forEach(s => {
+    if (s.bars) {
+      g.fillStyle = s.color; const bw = Math.max(2, pw/(s.x.length)*0.7);
+      s.x.forEach((x,k) => g.fillRect(X(x)-bw/2, Y(s.y[k]), bw, Y(opts.y0)-Y(s.y[k])));
+      return;
+    }
+    g.strokeStyle = s.color; g.lineWidth = s.width || 1.6; g.setLineDash(s.dash || []); g.beginPath();
+    s.x.forEach((x,k) => { const px=X(x), py=Y(s.y[k]); k ? g.lineTo(px,py) : g.moveTo(px,py); });
+    g.stroke(); g.setLineDash([]);
+  });
+}
+function niceTicks(max){ const step = Math.pow(10, Math.floor(Math.log10(max/4 || 1))); const m=[1,2,5,10].find(m => max/(m*step) <= 5) * step; const t=[]; for(let v=0; v<=max+1e-9; v+=m) t.push(+v.toFixed(10)); return t; }
+
+const $ = id => document.getElementById(id);
+function mmc(lam, mu, c){
+  const a = lam/mu, rho = a/c;
+  if (rho >= 1) return {rho, stable:false};
+  let term = 1, sum = 0;
+  for (let n=0; n<c; n++){ sum += term; term *= a/(n+1); }     // term now a^c/c!
+  const p0 = 1/(sum + term/(1-rho)), pc = term*p0;
+  const Pw = pc/(1-rho), Lq = rho*pc/((1-rho)*(1-rho)), Wq = Lq/lam;
+  return {rho, stable:true, p0, pc, Pw, Lq, Wq, a};
+}
+function pmf(m, c, nmax){
+  const xs=[], ys=[]; let p = m.p0;
+  for (let n=0; n<=nmax; n++){ xs.push(n); ys.push(p); p *= (n+1 <= c) ? m.a/(n+1) : m.rho; }
+  return {xs, ys};
+}
+const mins = h => { const m = h*60; return m >= 120 ? (m/60).toFixed(1)+' h' : m >= 1 ? Math.round(m)+' min' : '<1 min'; };
+function run(){
+  const lam=+$('lam').value, mu=+$('mu').value, c=+$('c').value;
+  $('lamo').textContent = lam.toFixed(2); $('muo').textContent = mu.toFixed(2); $('co').textContent = c;
+  const m = mmc(lam, mu, c), m1 = mmc(lam, mu, c+1);
+  $('rho').textContent = Math.min(m.rho*100, 999).toFixed(0) + '%';
+  if (!m.stable){
+    ['pw','lq','wq'].forEach(id => $(id).textContent = '∞');
+    $('wq1').textContent = m1.stable ? mins(m1.Wq) : '∞';
+    const cv = $('chart'); const g = cv.getContext('2d'); cv.width = cv.clientWidth; cv.height = cv.clientHeight;
+    g.font = '15px "EB Garamond", Georgia, serif'; g.fillStyle = '#c0392b';
+    g.fillText('Unstable: patients arrive faster than they can be treated, so the queue grows forever.', 8, cv.height/2);
+    return;
+  }
+  $('pw').textContent = Math.round(m.Pw*100) + '%';
+  $('lq').textContent = m.Lq.toFixed(1) + ' patients';
+  $('wq').textContent = mins(m.Wq);
+  $('wq1').textContent = mins(m1.Wq);
+  const nmax = Math.max(20, Math.min(80, Math.ceil(c + m.a + 6/(1-m.rho))));
+  const d = pmf(m, c, nmax), ymax = Math.max(...d.ys)*1.1;
+  const yt = niceTicks(ymax).filter(t => t <= ymax);
+  drawChart($('chart'), [{x:d.xs, y:d.ys, color:'#1a1a1a', bars:true}],
+    {x0:-1, x1:nmax+1, y0:0, y1:ymax, yticks:yt, yfmt:t=>t.toFixed(2), xticks:niceTicks(nmax).filter(t=>t<=nmax), xfmt:t=>''+t});
+}
+['lam','mu','c'].forEach(id => $(id).addEventListener('input', run));
+window.addEventListener('resize', run);
+run();
+</script>
+</body>
+</html>
