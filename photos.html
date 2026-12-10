@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photos · Khemarin Sorn</title>
+<meta name="description" content="Photos by Khemarin Sorn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav class="top">
+    <a href="index.html">Home</a>
+    <a href="tutoring.html">Tutoring</a>
+    <a href="photos.html" class="on">Photos</a>
+  </nav>
+  <h1>Photos</h1>
+  <p class="sub">A newer hobby</p>
+  <div id="photos" style="margin-top:34px;"></div>
+
+  <footer>© <span id="year"></span> Khemarin Sorn</footer>
+</main>
+<script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+<script>
+  /* ================= EDIT HERE ================= */
+  // Google Drive folder: Share > "Anyone with the link" (Viewer),
+  // then paste the ID (the part after /folders/ in the link).
+  const DRIVE_FOLDER_ID = "";
+
+  // Optional: image files in a /photos folder next to this file,
+  // e.g. ["photos/1.jpg", "photos/2.jpg"]. Shown instead of the Drive embed.
+  const LOCAL_PHOTOS = [];
+  /* ============================================ */
+
+  const box = document.getElementById("photos");
+  if (LOCAL_PHOTOS.length) {
+    const g = document.createElement("div"); g.className = "gallery";
+    LOCAL_PHOTOS.forEach(src => {
+      const img = document.createElement("img");
+      img.src = src; img.alt = ""; img.loading = "lazy"; g.appendChild(img);
+    });
+    box.appendChild(g);
+  } else if (DRIVE_FOLDER_ID) {
+    const f = document.createElement("iframe");
+    f.className = "drive-frame"; f.title = "Photos"; f.loading = "lazy";
+    f.src = "https://drive.google.com/embeddedfolderview?id=" + encodeURIComponent(DRIVE_FOLDER_ID) + "#grid";
+    box.appendChild(f);
+  } else {
+    box.innerHTML = '<p class="empty">Coming soon.</p>';
+  }
+</script>
+</body>
+</html>
