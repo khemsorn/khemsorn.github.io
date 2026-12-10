@@ -26,14 +26,15 @@
 <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
 <script>
   /* ================= EDIT HERE ================= */
-  // Google Drive folder: Share > "Anyone with the link" (Viewer),
-  // then paste the ID (the part after /folders/ in the link).
-  const DRIVE_FOLDER_ID = "";
+// 10 Dec ~ MK & Prince Edward folder (first day of photos)
+const DRIVE_FOLDER_ID = "1UrgVHHTKN7pFFPLLYrGpGNA6m8c6553e";
+// Overall Drive folder (reference): "19gevNY4zfwrmBx8Abk--LNcWxbbiEs4q"
 
-  // Optional: image files in a /photos folder next to this file,
-  // e.g. ["photos/1.jpg", "photos/2.jpg"]. Shown instead of the Drive embed.
-  const LOCAL_PHOTOS = [];
-  /* ============================================ */
+// Optional: image files in a /photos folder next to this file,
+// e.g. ["photos/1.jpg", "photos/2.jpg"]. Shown instead of the Drive embed.
+const LOCAL_PHOTOS = [];
+/* ============================================ */
+
 
   const box = document.getElementById("photos");
   if (LOCAL_PHOTOS.length) {
