@@ -86,3 +86,22 @@
   .readout span { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
   .eq { overflow-x: auto; margin: 12px 0; }
   .note { font-size: 0.9rem; color: var(--muted); margin-top: 14px; }
+
+  /* ---------- photos page ---------- */
+  .photo-essay { width: min(1080px, 100vw - 56px); margin: 34px 0 0 50%; transform: translateX(-50%); display: grid; gap: 14px; }
+  .photo-row { display: flex; gap: 14px; }
+  .photo-row a { flex: var(--r) 1 0; min-width: 0; }
+  .photo-row img { width: 100%; height: auto; display: block; }
+  #viewer { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border: 0; background: #111; }
+  #viewer[open] { display: grid; place-items: center; }
+  #viewer img { max-width: 94vw; max-height: 84vh; }
+  #viewer button { position: absolute; background: none; border: 0; color: #eee; cursor: pointer; padding: 14px 18px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.8rem; }
+  #viewer .close { top: 4px; right: 4px; }
+  #viewer .prev { bottom: 4px; left: 4px; }
+  #viewer .next { bottom: 4px; right: 4px; }
+  @media (max-width: 600px) {
+    .photo-essay { width: 100%; margin-left: 0; transform: none; }
+    .photo-row { flex-direction: column; }
+    .photo-row a { flex: none; }
+  }

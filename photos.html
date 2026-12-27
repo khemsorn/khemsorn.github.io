@@ -18,39 +18,74 @@
     <a href="photos.html" class="on">Photos</a>
   </nav>
   <h1>Photos</h1>
-  <div id="photos" style="margin-top:34px;"></div>
+  <div class="photo-essay">
+    <div class="photo-row">
+      <a href="photos/0183.jpg" style="--r:1.0932"><img src="photos/0183.jpg" width="1876" height="1716" alt="Man in a blue hoodie resting in a chair, framed by a dark doorway"></a>
+    </div>
+    <div class="photo-row">
+      <a href="photos/0287.jpg" style="--r:1.5015"><img src="photos/0287.jpg" width="2000" height="1332" alt="Schoolgirl walking alone across a concrete court" loading="lazy"></a>
+      <a href="photos/0299.jpg" style="--r:1.3615"><img src="photos/0299.jpg" width="2000" height="1469" alt="Ice worker sliding a block of ice off a truck" loading="lazy"></a>
+    </div>
+    <div class="photo-row">
+      <a href="photos/0266.jpg" style="--r:1.2469"><img src="photos/0266.jpg" width="2000" height="1604" alt="Girl in pink leaning on a street food cart" loading="lazy"></a>
+    </div>
+    <div class="photo-row">
+      <a href="photos/0358.jpg" style="--r:1.5015"><img src="photos/0358.jpg" width="2000" height="1332" alt="Driver napping on his motorbike beside a busy street" loading="lazy"></a>
+      <a href="photos/0270.jpg" style="--r:1.5004"><img src="photos/0270.jpg" width="2000" height="1333" alt="Three monks in orange robes walking past parked motorbikes" loading="lazy"></a>
+    </div>
+    <div class="photo-row">
+      <a href="photos/0307.jpg" style="--r:1.3491"><img src="photos/0307.jpg" width="1828" height="1355" alt="Clock seller at his stall, surrounded by clocks" loading="lazy"></a>
+      <a href="photos/0154.jpg" style="--r:1.5015"><img src="photos/0154.jpg" width="2000" height="1332" alt="Butcher in a stained apron at a market stall" loading="lazy"></a>
+    </div>
+    <div class="photo-row">
+      <a href="photos/0083.jpg" style="--r:1.5004"><img src="photos/0083.jpg" width="2000" height="1333" alt="Worker sitting barefoot in a patch of sun" loading="lazy"></a>
+    </div>
+    <div class="photo-row">
+      <a href="photos/0263.jpg" style="--r:1.5000"><img src="photos/0263.jpg" width="1707" height="1138" alt="Child and driver behind a tuk-tuk windscreen" loading="lazy"></a>
+      <a href="photos/0510.jpg" style="--r:1.2891"><img src="photos/0510.jpg" width="1931" height="1498" alt="Smiling schoolgirl among motorbike riders in helmets" loading="lazy"></a>
+    </div>
+    <div class="photo-row">
+      <a href="photos/0234.jpg" style="--r:1.1294"><img src="photos/0234.jpg" width="1938" height="1716" alt="Vendor sitting in a lit food cart at night" loading="lazy"></a>
+      <a href="photos/0498.jpg" style="--r:1.5015"><img src="photos/0498.jpg" width="2000" height="1332" alt="Man asleep on a red ice box" loading="lazy"></a>
+    </div>
+    <div class="photo-row">
+      <a href="photos/1170.jpg" style="--r:1.5004"><img src="photos/1170.jpg" width="2000" height="1333" alt="Fighter in a red robe facing the arena lights" loading="lazy"></a>
+    </div>
+    <div class="photo-row">
+      <a href="photos/1199.jpg" style="--r:1.7857"><img src="photos/1199.jpg" width="2000" height="1120" alt="Two fighters touching gloves over the ropes" loading="lazy"></a>
+    </div>
+  </div>
 
   <footer>© <span id="year"></span> Khemarin Sorn</footer>
 </main>
 <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+<dialog id="viewer" aria-label="Photo viewer">
+  <img alt="">
+  <button class="close" aria-label="Close">Close</button>
+  <button class="prev" aria-label="Previous photo">&larr;</button>
+  <button class="next" aria-label="Next photo">&rarr;</button>
+</dialog>
 <script>
-  /* ================= EDIT HERE ================= */
-// 10 Dec ~ MK & Prince Edward folder (first day of photos)
-const DRIVE_FOLDER_ID = "1UrgVHHTKN7pFFPLLYrGpGNA6m8c6553e";
-// Overall Drive folder (reference): "19gevNY4zfwrmBx8Abk--LNcWxbbiEs4q"
-
-// Optional: image files in a /photos folder next to this file,
-// e.g. ["photos/1.jpg", "photos/2.jpg"]. Shown instead of the Drive embed.
-const LOCAL_PHOTOS = [];
-/* ============================================ */
-
-
-  const box = document.getElementById("photos");
-  if (LOCAL_PHOTOS.length) {
-    const g = document.createElement("div"); g.className = "gallery";
-    LOCAL_PHOTOS.forEach(src => {
-      const img = document.createElement("img");
-      img.src = src; img.alt = ""; img.loading = "lazy"; g.appendChild(img);
-    });
-    box.appendChild(g);
-  } else if (DRIVE_FOLDER_ID) {
-    const f = document.createElement("iframe");
-    f.className = "drive-frame"; f.title = "Photos"; f.loading = "lazy";
-    f.src = "https://drive.google.com/embeddedfolderview?id=" + encodeURIComponent(DRIVE_FOLDER_ID) + "#grid";
-    box.appendChild(f);
-  } else {
-    box.innerHTML = '<p class="empty">Coming soon.</p>';
+  const links = [...document.querySelectorAll(".photo-row a")];
+  const viewer = document.getElementById("viewer"), big = viewer.querySelector("img");
+  let at = 0;
+  function show(i) {
+    at = (i + links.length) % links.length;
+    big.src = links[at].href;
+    big.alt = links[at].querySelector("img").alt;
   }
+  links.forEach((a, i) => a.addEventListener("click", e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || !viewer.showModal) return;
+    e.preventDefault(); show(i); viewer.showModal();
+  }));
+  viewer.querySelector(".prev").onclick = () => show(at - 1);
+  viewer.querySelector(".next").onclick = () => show(at + 1);
+  viewer.querySelector(".close").onclick = () => viewer.close();
+  viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") show(at - 1);
+    if (e.key === "ArrowRight") show(at + 1);
+  });
 </script>
 </body>
 </html>
