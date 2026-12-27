@@ -88,10 +88,12 @@
   .note { font-size: 0.9rem; color: var(--muted); margin-top: 14px; }
 
   /* ---------- photos page ---------- */
-  .photo-essay { width: min(1080px, 100vw - 56px); margin: 34px 0 0 50%; transform: translateX(-50%); display: grid; gap: 14px; }
+  .photo-essay { width: min(920px, 100vw - 56px); margin: 34px 0 0 50%; transform: translateX(-50%); display: grid; gap: 14px; }
   .photo-row { display: flex; gap: 14px; }
   .photo-row a { flex: var(--r) 1 0; min-width: 0; }
   .photo-row img { width: 100%; height: auto; display: block; }
+  /* a photo on its own always fits on the screen */
+  .photo-row a:only-child { flex: none; width: 100%; max-width: calc(82vh * var(--r)); margin: 0 auto; }
   #viewer { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border: 0; background: #111; }
   #viewer[open] { display: grid; place-items: center; }
   #viewer img { max-width: 94vw; max-height: 84vh; }
